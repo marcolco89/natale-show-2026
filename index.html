@@ -1327,7 +1327,7 @@ function originalOpeningFanfare(){
   brass([494,740,988],4.37,.26,.20);
   drum(4.75,.6);brass([262,392,523,659,784],4.76,1.55,.22);
 }
-function playCue(which){if(!audioInit())return;if(which==='fanfare'){originalOpeningFanfare();return;}let seq=which==='fanfare'?[[392,0,.25],[523,.28,.25],[659,.56,.28],[784,.87,.28],[1047,1.2,.7],[784,1.2,.7]]:which==='duck'?[[440,0,.32],[370,.34,.35],[294,.71,.42],[220,1.16,.75]]:which==='var'?[[330,0,.24],[330,.32,.24],[220,.65,.5]]:which==='win'?[[523,0,.23],[659,.25,.23],[784,.5,.23],[1047,.8,.65]]:which==='result'?[[660,0,.12],[880,.16,.22]]:[[440,0,.1],[550,.12,.16]];seq.forEach(([f,t,d])=>tone(f,t,d,which==='duck'?'trombone':'brass',which==='fanfare'?.32:.22))}
+function playCue(which){return;/* audio sintetizzato disabilitato */ if(!audioInit())return;if(which==='fanfare'){originalOpeningFanfare();return;}let seq=which==='fanfare'?[[392,0,.25],[523,.28,.25],[659,.56,.28],[784,.87,.28],[1047,1.2,.7],[784,1.2,.7]]:which==='duck'?[[440,0,.32],[370,.34,.35],[294,.71,.42],[220,1.16,.75]]:which==='var'?[[330,0,.24],[330,.32,.24],[220,.65,.5]]:which==='win'?[[523,0,.23],[659,.25,.23],[784,.5,.23],[1047,.8,.65]]:which==='result'?[[660,0,.12],[880,.16,.22]]:[[440,0,.1],[550,.12,.16]];seq.forEach(([f,t,d])=>tone(f,t,d,which==='duck'?'trombone':'brass',which==='fanfare'?.32:.22))}
 function quiz(s){return ['mc','number','speed','final'].includes(s.type)}
 function everyone(){return PEOPLE.every(p=>!!(state.answers[state.step]||{})[p.id])}
 function tvAnswers(s){let el=$('tvResults');el.classList.toggle('hidden',!quiz(s)||state.phase==='result');if(!quiz(s)||state.phase==='result')return;let a=answers();el.innerHTML='<h2>📡 IN ATTESA DELLE RISPOSTE</h2><div class="row">'+PEOPLE.map(p=>`<div class="card"><div class="name">${p.name}</div><div>${a[p.id]?'✅ Risposta ricevuta':'⏳ In attesa'}</div></div>`).join('')+'</div>'}
@@ -1355,7 +1355,11 @@ document.getElementById('audioFiles').addEventListener('change',e=>{for(const fi
 function nextSong(){let available=[2,3,4,5].filter(i=>audioUrls[i]);if(!available.length)return;let next=available.find(i=>i>musicIdx)??available[0];musicIdx=next;tvMusic.bg.src=audioUrls[next];tvMusic.bg.play().catch(()=>{})}
 tvMusic.bg.addEventListener('ended',nextSong);
 function startMusic(){if(role!=='host'||musicStarted)return;musicStarted=true;musicIdx=1;nextSong()}
-document.addEventListener('click',e=>{if(role!=='host'||!e.target.closest('#startShow'))return;if(audioUrls[0]){tvMusic.intro.src=audioUrls[0];tvMusic.intro.play().catch(startMusic);tvMusic.intro.addEventListener('ended',startMusic,{once:true})}else startMusic()},true);
+document.addEventListener('click',e=>{if(role!=='host'||!e.target.closest('#startShow'))return;tvMusic.intro.pause();tvMusic.intro.currentTime=0;startMusic()},true);
+// Il clic TV / REGIA sblocca la riproduzione e fa partire subito la fanfara.
+document.getElementById('hostBtn').addEventListener('click',()=>{
+ if(audioUrls[0]){tvMusic.intro.src=audioUrls[0];tvMusic.intro.currentTime=0;tvMusic.intro.play().catch(()=>{})}
+},true);
 setInterval(()=>{const host=role==='host';if(!host){tvMusic.bg.pause();tvMusic.question.pause();return}if(!musicStarted)return;const w=document.getElementById('welcomeSplash'),q=document.getElementById('questionArea'),r=document.getElementById('tvResults');const question=w.classList.contains('hidden')&&q.textContent.trim().length>15&&r.classList.contains('hidden');tvMusic.bg.volume=question?.07:.14;if(question&&audioUrls[1]){if(tvMusic.question.src!==audioUrls[1])tvMusic.question.src=audioUrls[1];if(tvMusic.question.paused)tvMusic.question.play().catch(()=>{})}else tvMusic.question.pause()},500);
 </script>
 <style>
