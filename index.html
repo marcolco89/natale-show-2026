@@ -1353,7 +1353,7 @@ document.getElementById('audioFiles').addEventListener('change',e=>{for(const fi
 function nextSong(){let available=[2,3,4,5].filter(i=>audioUrls[i]);if(!available.length)return;let next=available.find(i=>i>musicIdx)??available[0];musicIdx=next;tvMusic.bg.src=audioUrls[next];tvMusic.bg.play().catch(()=>{})}
 tvMusic.bg.addEventListener('ended',nextSong);
 function startMusic(){if(role!=='host'||musicStarted)return;musicStarted=true;musicIdx=1;nextSong()}
-document.addEventListener('click',e=>{if(role==='host'&&e.target.closest('#hostBtn')&&audioUrls[0]){tvMusic.intro.src=audioUrls[0];tvMusic.intro.play().catch(()=>{})}if(role==='host'&&e.target.closest('#startShow')){tvMusic.intro.pause();startMusic()}},true);
+document.addEventListener('click',e=>{if(e.target.closest('#hostBtn')&&audioUrls[0]){tvMusic.intro.src=audioUrls[0];tvMusic.intro.play().catch(()=>{})}if(role==='host'&&e.target.closest('#startShow')){tvMusic.intro.pause();startMusic()}},true);
 setInterval(()=>{const host=role==='host';if(!host){tvMusic.bg.pause();tvMusic.question.pause();return}if(!musicStarted)return;const w=document.getElementById('welcomeSplash'),q=document.getElementById('questionArea'),r=document.getElementById('tvResults');const question=w.classList.contains('hidden')&&q.textContent.trim().length>15&&r.classList.contains('hidden');tvMusic.bg.volume=question?0:.14;if(question&&audioUrls[1]){if(tvMusic.question.src!==audioUrls[1])tvMusic.question.src=audioUrls[1];if(tvMusic.question.paused)tvMusic.question.play().catch(()=>{})}else tvMusic.question.pause()},500);
 </script>
 <style>
